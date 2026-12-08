@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<meta name="description" content="A simple, safe strength-training tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>IRONPATH — Strength & Fitness</title>
+<style>
+:root{--bg:#0b0b0d;--panel:#17171b;--panel2:#202026;--text:#f4f4f5;--muted:#a3a3ad;--red:#ef3434;--line:#303037;--green:#68d391}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{padding:22px 18px 14px;background:linear-gradient(135deg,#1b1113,#101010 65%);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-size:12px;letter-spacing:3px;color:var(--red);font-weight:900}.headrow{display:flex;justify-content:space-between;align-items:center;margin-top:5px}h1{font-size:26px;margin:0;font-weight:850}.date{font-size:12px;color:var(--muted)}
+main{max-width:720px;margin:auto;padding:16px}.tab{display:none}.tab.active{display:block}
+h2{font-size:19px;margin:8px 0 12px}h3{font-size:16px;margin:0 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+.hero{background:linear-gradient(135deg,#371417,#191316 65%);border-color:#61272d}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted);line-height:1.45}
+.big{font-size:30px;font-weight:850}.pill{font-size:11px;background:#321719;color:#ff8585;border-radius:30px;padding:5px 9px}
+button,select,input{font:inherit}button{border:0;border-radius:12px;padding:12px 14px;background:var(--red);color:white;font-weight:750;cursor:pointer}button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}button:disabled{opacity:.45}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--panel2);padding:12px;border-radius:12px}.stat strong{display:block;font-size:22px}.exercise{padding:12px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}input,select{width:100%;background:#101014;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#111114;border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:transparent;color:var(--muted);padding:8px 5px;font-size:11px;flex:1;border-radius:8px}nav button.active{color:#ff6565;background:#2b1518}
+.progress{height:8px;background:#303037;border-radius:8px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--red);width:0}
+.timer{font-size:48px;font-weight:850;text-align:center;margin:12px}.center{text-align:center}
+ul{padding-left:19px;line-height:1.55}.notice{border-left:3px solid var(--red);padding:10px 12px;background:#211518;border-radius:8px;font-size:13px;line-height:1.5}
+a{color:#ff8585}
+@media(min-width:600px){main{padding:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="brand">IRONPATH</div><div class="headrow"><h1 id="greeting">Build strength steadily.</h1><div class="date" id="today"></div></div></header>
+<main>
+<section id="home" class="tab active">
+ <div class="card hero"><div class="row between"><span class="pill">YOUR TRAINING HUB</span><span class="small">Strong habits. Safe progress.</span></div><h2>Small steps add up.</h2><p class="small">Choose good technique, use manageable effort, and give your body time to recover.</p><button onclick="showTab('workout')">Start a workout</button></div>
+ <div class="grid">
+  <div class="stat"><span class="small">Workouts logged</span><strong id="homeWorkouts">0</strong></div>
+  <div class="stat"><span class="small">Active days</span><strong id="homeDays">0</strong></div>
+  <div class="stat"><span class="small">Exercises logged</span><strong id="homeExercises">0</strong></div>
+  <div class="stat"><span class="small">This week's sessions</span><strong id="homeWeek">0</strong></div>
+ </div>
+ <div class="card"><div class="row between"><h3>Today's gentle challenge</h3><span class="pill">OPTIONAL</span></div><p id="challengeText">Take a 10-minute easy walk or do a comfortable mobility session.</p><div class="row between"><span class="small">No streak pressure — rest counts too.</span><button class="secondary" id="challengeBtn" onclick="completeChallenge()">Mark done</button></div></div>
+ <div class="card"><h3>Quick safety check</h3><div class="notice">Warm up first. Use a load you can control with good form. Stop if you feel pain, dizziness, or unwell, and ask a qualified adult or coach for help when learning a new lift.</div></div>
+</section>
+<section id="workout" class="tab">
+ <h2>Workout tracker</h2><p class="small">Log a session when you're finished. Start with comfortable movements and take rest days.</p>
+ <div class="card">
+  <label for="workoutName">Workout name</label><input id="workoutName" value="Full-body basics" maxlength="40">
+  <label for="exerciseSelect">Exercise</label><select id="exerciseSelect"></select>
+  <div class="grid"><div><label for="sets">Sets</label><input id="sets" type="number" min="1" max="5" value="2"></div><div><label for="reps">Reps</label><input id="reps" type="number" min="1" max="20" value="8"></div></div>
+  <label for="effort">How did it feel?</label><select id="effort"><option>Comfortable</option><option>Moderate</option><option>Challenging but controlled</option></select>
+  <button style="width:100%;margin-top:12px" onclick="addExercise()">Add exercise</button>
+  <div id="sessionList"></div>
+  <button id="finishBtn" class="secondary" style="width:100%;margin-top:10px" onclick="finishWorkout()" disabled>Save workout</button>
+ </div>
+ <div class="card"><h3>Recent workouts</h3><div id="recentWorkouts" class="small">No workouts logged yet.</div></div>
+</section>
+<section id="library" class="tab">
+ <h2>Exercise library</h2><p class="small">Begin with bodyweight or light resistance. Move slowly and focus on control.</p>
+ <div id="libraryList"></div>
+</section>
+<section id="timer" class="tab">
+ <h2>Rest timer</h2><div class="card center"><div class="small">TAKE THE REST YOU NEED</div><div class="timer" id="timerDisplay">01:00</div><div class="row"><button class="secondary" onclick="setTimer(30)">30 sec</button><button class="secondary" onclick="setTimer(60)">60 sec</button><button class="secondary" onclick="setTimer(90)">90 sec</button></div><div class="row" style="justify-content:center;margin-top:14px"><button onclick="startTimer()">Start</button><button class="ghost" onclick="pauseTimer()">Pause</button><button class="ghost" onclick="resetTimer()">Reset</button></div><p class="small">Rest longer whenever you need to feel ready and keep your technique steady.</p></div>
+</section>
+<section id="progress" class="tab">
+ <h2>Progress</h2><div class="grid"><div class="stat"><span class="small">Total workouts</span><strong id="pWorkouts">0</strong></div><div class="stat"><span class="small">Total exercises</span><strong id="pExercises">0</strong></div></div>
+ <div class="card"><h3>Recent consistency</h3><div id="progressBars"></div><p class="small">Progress is about learning, consistency, and how movements feel — not comparing your body with anyone else's.</p></div>
+ <div class="card"><h3>Training history</h3><div id="history" class="small">Your saved sessions will appear here.</div></div>
+ <button class="ghost" onclick="exportData()">Export my workout data</button>
+</section>
+<section id="calendar" class="tab">
+ <h2>Workout calendar</h2><div class="card"><div class="row between"><button class="secondary" onclick="changeMonth(-1)">‹</button><h3 id="monthTitle"></h3><button class="secondary" onclick="changeMonth(1)">›</button></div><div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-top:12px"></div><p class="small">Red dots show days you logged a workout. Rest days are part of training.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-tab="home" onclick="showTab('home')">⌂<br>Home</button>
+<button data-tab="workout" onclick="showTab('workout')">＋<br>Workout</button>
+<button data-tab="library" onclick="showTab('library')">▤<br>Exercises</button>
+<button data-tab="timer" onclick="showTab('timer')">◷<br>Timer</button>
+<button data-tab="progress" onclick="showTab('progress')">↗<br>Progress</button>
+<button data-tab="calendar" onclick="showTab('calendar')">▦<br>Calendar</button>
+</nav>
+<script>
+const EXERCISES=[
+{name:"Bodyweight squat",group:"Legs",how:"Stand with feet about shoulder-width. Sit hips back, keep feet grounded, and stand smoothly. Use a chair target if helpful.",sets:"1–2 sets",reps:"6–10 reps"},
+{name:"Wall or incline push-up",group:"Chest & arms",how:"Place hands on a wall or sturdy raised surface. Keep your body in a straight line and lower with control.",sets:"1–2 sets",reps:"6–10 reps"},
+{name:"Glute bridge",group:"Hips",how:"Lie on your back with knees bent. Gently lift hips, pause, then lower slowly without forcing your back.",sets:"1–2 sets",reps:"8–12 reps"},
+{name:"Bird dog",group:"Core",how:"On hands and knees, extend the opposite arm and leg only as far as you can keep your trunk steady. Switch sides.",sets:"1–2 sets",reps:"5–8 each side"},
+{name:"Supported split squat",group:"Legs",how:"Hold a stable support, step one foot back, bend both knees a comfortable amount, then rise. Switch sides.",sets:"1–2 sets",reps:"5–8 each side"},
+{name:"Backpack row (light)",group:"Back",how:"Use a very light backpack, hinge slightly at the hips with a neutral back, and draw elbows gently back. Ask a coach to check your form.",sets:"1–2 sets",reps:"8–10 reps"},
+{name:"Calf raise",group:"Lower legs",how:"Hold a wall or sturdy support. Rise onto your toes, pause, and lower slowly.",sets:"1–2 sets",reps:"8–12 reps"},
+{name:"Dead bug",group:"Core",how:"Lie on your back with knees raised. Slowly lower one heel and the opposite arm only as far as you can keep your back comfortable.",sets:"1–2 sets",reps:"5–8 each side"}
+];
+const KEY="ironpath-data-v1";
+let data=loadData(), session=[], month=new Date(), seconds=60, timerId=null;
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{workouts:[],challenge:{}}}catch(e){return {workouts:[],challenge:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function showTab(id){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="calendar")renderCalendar();if(id==="progress")renderProgress()}
+function dateKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fillExercises(){exerciseSelect.innerHTML=EXERCISES.map((e,i)=>`<option value="${i}">${e.name}</option>`).join("");libraryList.innerHTML=EXERCISES.map(e=>`<div class="card"><div class="row between"><h3>${e.name}</h3><span class="pill">${e.group}</span></div><p class="small">${e.how}</p><div class="small">${e.sets} · ${e.reps}</div></div>`).join("")}
+function addExercise(){let i=+exerciseSelect.value, s=Math.max(1,Math.min(5,+sets.value||1)),r=Math.max(1,Math.min(20,+reps.value||1));session.push({name:EXERCISES[i].name,sets:s,reps:r,effort:effort.value});renderSession()}
+function renderSession(){sessionList.innerHTML=session.length?session.map((e,i)=>`<div class="exercise row between"><div><b>${e.name}</b><div class="small">${e.sets} sets × ${e.reps} reps · ${e.effort}</div></div><button class="ghost" onclick="removeExercise(${i})">Remove</button></div>`).join(""):"<p class='small'>Add exercises to build your session.</p>";finishBtn.disabled=!session.length}
+function removeExercise(i){session.splice(i,1);renderSession()}
+function finishWorkout(){if(!session.length)return;data.workouts.unshift({date:dateKey(),name:workoutName.value||"Workout",items:[...session]});session=[];renderSession();save();alert("Workout saved. Nice work — remember recovery matters too!")}
+function render(){let w=data.workouts,ex=w.reduce((n,x)=>n+x.items.length,0),week=w.filter(x=>(Date.now()-new Date(x.date+"T12:00:00").getTime())<7*86400000 && (Date.now()-new Date(x.date+"T12:00:00").getTime())>=0).length;homeWorkouts.textContent=w.length;homeExercises.textContent=ex;homeWeek.textContent=week;homeDays.textContent=new Set(w.map(x=>x.date)).size;pWorkouts.textContent=w.length;pExercises.textContent=ex;recentWorkouts.innerHTML=w.length?w.slice(0,5).map(x=>`<div class="exercise"><b>${x.name}</b><div class="small">${x.date} · ${x.items.length} exercises</div></div>`).join(""):"No workouts logged yet.";renderProgress();renderCalendar();challengeBtn.disabled=data.challenge[dateKey()]===true;challengeBtn.textContent=challengeBtn.disabled?"Completed ✓":"Mark done"}
+function completeChallenge(){data.challenge[dateKey()]=true;save()}
+function renderProgress(){let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=dateKey(d),n=data.workouts.filter(w=>w.date===k).length;days.push(`<div class="row between"><span class="small">${d.toLocaleDateString(undefined,{weekday:"short"})}</span><div style="flex:1;margin:0 10px" class="progress"><span style="width:${n?100:0}%"></span></div><span class="small">${n?"Logged":"Rest / no log"}</span></div>`)}progressBars.innerHTML=days.join("");history.innerHTML=data.workouts.length?data.workouts.map(w=>`<div class="exercise"><b>${w.name}</b><div class="small">${w.date}</div>${w.items.map(i=>`<div class="small">• ${i.name}: ${i.sets} × ${i.reps}</div>`).join("")}</div>`).join(""):"Your saved sessions will appear here."}
+function renderCalendar(){monthTitle.textContent=month.toLocaleDateString(undefined,{month:"long",year:"numeric"});let first=new Date(month.getFullYear(),month.getMonth(),1),offset=first.getDay(),total=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),html=["S","M","T","W","T","F","S"].map(x=>`<div class="small">${x}</div>`).join("");for(let i=0;i<offset;i++)html+="<div></div>";for(let d=1;d<=total;d++){let k=dateKey(new Date(month.getFullYear(),month.getMonth(),d)),hit=data.workouts.some(w=>w.date===k);html+=`<div style="padding:8px 2px;border-radius:9px;background:${hit?"#4a171c":"#202026"};font-weight:${hit?800:400}">${d}${hit?'<div style="color:#ff7777">•</div>':""}</div>`}calendarGrid.innerHTML=html}
+function changeMonth(n){month.setMonth(month.getMonth()+n);renderCalendar()}
+function setTimer(n){pauseTimer();seconds=n;updateTimer()}
+function updateTimer(){timerDisplay.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+function startTimer(){if(timerId)return;timerId=setInterval(()=>{if(seconds>0){seconds--;updateTimer()}else{pauseTimer();if(navigator.vibrate)navigator.vibrate([200,100,200]);alert("Rest timer finished. Take more time if you need it.")}},1000)}
+function pauseTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function resetTimer(){pauseTimer();seconds=60;updateTimer()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ironpath-workouts.json";a.click();URL.revokeObjectURL(a.href)}
+today.textContent=new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"});let challengeList=["Take an easy 10-minute walk or do comfortable mobility.","Practice 5 slow, controlled bodyweight squats if they feel comfortable.","Take a recovery day and notice how your body feels.","Try a few gentle shoulder and hip mobility movements.","Go for a relaxed walk, bike ride, or other activity you enjoy."];challengeText.textContent=challengeList[new Date().getDay()%challengeList.length];fillExercises();renderSession();render();updateTimer();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
